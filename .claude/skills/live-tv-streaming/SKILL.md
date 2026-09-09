@@ -344,7 +344,7 @@ IdanPlusIL actually built, so a fresh session can start here.
 | Release pipeline (bump, build, signer guard, GitHub Release, then manifest) | `tools/release.sh`, `tools/release-signer.sha256` |
 | Update-flow test build (release-signed, versionCode 1, `--install` replaces the TV app) | `tools/test-build.sh` |
 | Theme (LocalContentColor wired explicitly), tokens | `app/.../ui/theme/` |
-| Install-base heartbeat: per-install UUID in SharedPreferences, POST once per cold start (IO coroutine from the Application) and every 6 h (WorkManager, initial delay 6 h so a cold start pings once), 5 s timeouts, every failure swallowed, no logging. Body is exactly the contract keys `device_id, app_id, version, version_code` + nullable context `sdk_int, device, installer, locale, abi` (`DeviceContext.fromSystem`, clipped to the server's column limits) - the server rejects unknown keys, so add fields on both sides together | `app/.../telemetry/Heartbeat.kt`, `BuildConfig.HEARTBEAT_URL` |
+| Install-base heartbeat: per-install UUID in SharedPreferences, POST once per cold start (IO coroutine from the Application) and every 6 h (WorkManager, initial delay 6 h so a cold start pings once), 5 s timeouts, every failure swallowed, no logging. Body is exactly the contract keys `device_id, app_id, version, version_code` + nullable context `sdk_int, device, installer, locale, abi` (`DeviceContext.fromSystem`; each field read in its own `runCatching`, strings clipped to the server's column limits, `device` built by the pure, unit-tested `DeviceContext.deviceLabel()`) - the server rejects unknown keys, so add fields on both sides together (the server's skill is in `../telemetry-service/.claude/skills/telemetry-service/`) | `app/.../telemetry/Heartbeat.kt`, `BuildConfig.HEARTBEAT_URL` |
 | Logo keying pipeline | `tools/branding/build_assets.py` |
 | Channel card art normalisation (one-off authoring) | `tools/branding/build_channel_logos.py` |
 
@@ -545,6 +545,16 @@ confirms which build a TV runs.
   the R8 serializer keep rules were resolver-only until the app got its own
   `@Serializable` type; pre-grant the install permission on a test TV with
   `adb shell appops set com.idanplusil.tv REQUEST_INSTALL_PACKAGES allow`.
+- **Heartbeat payload cannot be seen in JVM tests.** `Build.*` is null under the
+  plain android.jar stubs and there is no Robolectric, so anything composed from
+  system values goes through a pure function with its own test
+  (`DeviceContext.deviceLabel()`); `fromSystem()` only wires values in. v1.5.1
+  shipped the literal text `${Build.MANUFACTURER} ${Build.MODEL}` as the device
+  name because the Kotlin was generated from a script with the `$` escaped as
+  `${'$'}` - Kotlin's *literal-dollar* syntax. Quoted heredocs need no `$`
+  escaping; grep generated Kotlin for `${'$'}` before compiling. Rows that
+  reported the literal fix themselves on the first ping after updating (the
+  server COALESCEs each optional column), so nothing to clean up server-side.
 - **Repo hygiene:** the reference app's name, its package, the local decompile
   directories (which are named after it), and its config URL never go in a
   tracked file, commit message or comment. Machine-specific ignores live in
