@@ -1,8 +1,8 @@
 {
-  "versionCode": 14,
-  "versionName": "1.5.2",
-  "apkUrl": "https://github.com/davidturchak/IdanPlusIL/releases/download/v1.5.2/IdanPlusIL-1.5.2.apk",
-  "sha256": "5cc84c6bb4237356fa4be3fb9288d0e84a95d5cc709db4d81c4fef59a3974039",
-  "sizeBytes": 2647348,
-  "notes": "Fix: device model reported correctly in the install-base heartbeat"
+  "versionCode": 15,
+  "versionName": "1.6.0",
+  "apkUrl": "https://github.com/davidturchak/IdanPlusIL/releases/download/v1.6.0/IdanPlusIL-1.6.0.apk",
+  "sha256": "ab3b3f5281366516699904e2fb9b4762c220b0957421da2d12ea531178a6b73b",
+  "sizeBytes": 2736015,
+  "notes": "New VOD tab: catch-up from Keshet 12, Kan Educational and Sport 5"
 }
