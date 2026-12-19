@@ -1,0 +1,54 @@
+﻿{
+ "pageType": "Season",
+ "pageUrl": "/vod-main/show_a-2026",
+ "channelId": "ch1",
+ "seasons": [
+  {
+   "seasonTitle": "2026",
+   "pageUrl": "/vod-main/show_a-2026"
+  },
+  {
+   "seasonTitle": "2025",
+   "pageUrl": "/vod-main/show_a-2025"
+  }
+ ],
+ "menu": [
+  {
+   "vcmid": "ch1",
+   "channelId": "ch1",
+   "pageUrl": "/vod-main/show_a-2026",
+   "vods": [
+    {
+     "channelId": "ch1",
+     "title": "Episode 2",
+     "subtitle": "The second one",
+     "pageUrl": "/vod-main/show_a-2026/VOD-2.htm",
+     "pics": [
+      {
+       "picUrl": "https://img.example/e2.jpg"
+      }
+     ]
+    },
+    {
+     "channelId": "ch1",
+     "title": "Episode 1",
+     "pageUrl": "/vod-main/show_a-2026/VOD-1.htm",
+     "pic": "/img/e1.jpg"
+    },
+    {
+     "channelId": "ch1",
+     "pageUrl": "/vod-main/show_a-2026/VOD-x.htm"
+    }
+   ]
+  },
+  {
+   "pageUrl": "/vod-main/show_a-2025",
+   "vods": [
+    {
+     "title": "Old",
+     "pageUrl": "/vod-main/show_a-2025/VOD-9.htm"
+    }
+   ]
+  }
+ ]
+}

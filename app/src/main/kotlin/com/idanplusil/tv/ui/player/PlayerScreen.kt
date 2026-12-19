@@ -240,7 +240,7 @@ private fun PlayerOverlay(
     }
 }
 
-private enum class Glyph { Back, Previous, Next, Play, Pause }
+internal enum class Glyph { Back, Previous, Next, Play, Pause, Rewind, Forward }
 
 /**
  * A round tap target with a hand-drawn glyph. Not focusable on purpose: on a
@@ -249,7 +249,7 @@ private enum class Glyph { Back, Previous, Next, Play, Pause }
  * reason as [BrandSpinner]: no icon pack in a tv-material app.
  */
 @Composable
-private fun TouchControl(
+internal fun TouchControl(
     glyph: Glyph,
     contentDescription: String,
     onClick: () -> Unit,
@@ -294,6 +294,21 @@ private fun TouchControl(
                 Glyph.Next -> drawPath(
                     Path().apply {
                         moveTo(w * 0.35f, h * 0.1f); lineTo(w * 0.7f, h / 2f); lineTo(w * 0.35f, h * 0.9f)
+                    },
+                    Color.White, style = stroke,
+                )
+                // Double chevrons: skip back / skip ahead.
+                Glyph.Rewind -> drawPath(
+                    Path().apply {
+                        moveTo(w * 0.5f, h * 0.15f); lineTo(w * 0.15f, h / 2f); lineTo(w * 0.5f, h * 0.85f)
+                        moveTo(w * 0.9f, h * 0.15f); lineTo(w * 0.55f, h / 2f); lineTo(w * 0.9f, h * 0.85f)
+                    },
+                    Color.White, style = stroke,
+                )
+                Glyph.Forward -> drawPath(
+                    Path().apply {
+                        moveTo(w * 0.1f, h * 0.15f); lineTo(w * 0.45f, h / 2f); lineTo(w * 0.1f, h * 0.85f)
+                        moveTo(w * 0.5f, h * 0.15f); lineTo(w * 0.85f, h / 2f); lineTo(w * 0.5f, h * 0.85f)
                     },
                     Color.White, style = stroke,
                 )

@@ -23,6 +23,20 @@ data class ChannelConfig(
     val resolver: ResolverSpec? = null,
 )
 
+/**
+ * One broadcaster's VOD catalogue. [source] holds the technique `type`, an
+ * optional `headersRef` and the technique's own parameters, in the same raw
+ * form as a channel's `resolver` block. [show] is the per-provider kill switch.
+ */
+@Serializable
+data class VodProviderConfig(
+    val show: Boolean = true,
+    val title: String? = null,
+    val logo: String? = null,
+    val sort: Int = 0,
+    val source: ResolverSpec? = null,
+)
+
 @Serializable
 data class RemoteChannelConfig(
     val schema: Int = 1,
@@ -34,10 +48,22 @@ data class RemoteChannelConfig(
      * OkHttp fingerprints, so these need updating as Chrome moves.
      */
     val headerSets: Map<String, Map<String, String>> = emptyMap(),
+    /**
+     * VOD providers. Null means the file has no `vod` block at all, which is
+     * different from an empty one: a published file that predates VOD must not
+     * switch off the providers the app bundles (see [ConfigLoader.merge]).
+     */
+    val vod: Map<String, VodProviderConfig>? = null,
 ) {
     fun headersFor(spec: ResolverSpec?): Map<String, String> =
         spec?.headersRef?.let { headerSets[it] }.orEmpty()
 
     /** Visible channels, in authoring order. */
     fun visible(): Map<String, ChannelConfig> = live.filterValues { it.show }
+
+    /** Visible VOD providers with a source block, in `sort` order. */
+    fun visibleVod(): List<Pair<String, VodProviderConfig>> =
+        vod.orEmpty().filterValues { it.show && it.source != null }
+            .entries.sortedWith(compareBy({ it.value.sort }, { it.key }))
+            .map { it.key to it.value }
 }

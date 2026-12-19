@@ -1,0 +1,1 @@
+{"caseId":"1","status":"OK","tickets":[{"vendor":"AKAMAI","url":"https://vod-cdn.example/i/VOD/show_a/e1/,550,850,.mp4.csmil/master.m3u8","ticket":"hdnea=st%3D1~exp%3D2~acl%3D%2F*~hmac%3Dabc"}]}

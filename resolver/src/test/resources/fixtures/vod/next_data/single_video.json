@@ -1,0 +1,23 @@
+{
+ "pageType": "Subvertical",
+ "pageUrl": "/vod-main/special-s1",
+ "channelId": "c1",
+ "seasons": [],
+ "menu": [],
+ "vod": {
+  "pageUrl": "/vod-main/special-s1/VOD-9.htm",
+  "itemVcmId": "v9"
+ },
+ "hero": {
+  "description": "The whole show, once",
+  "pics": [
+   {
+    "picUrl": "https://img.example/special.jpg"
+   }
+  ]
+ },
+ "seo": {
+  "title": "Special | site",
+  "image": "https://img.example/seo.jpg"
+ }
+}

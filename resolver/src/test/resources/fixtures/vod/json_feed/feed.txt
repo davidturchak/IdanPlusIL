@@ -1,0 +1,11 @@
+﻿{ "Category": { "Category": [
+ {"ID": "1", "Name": "New", "Items": { "Item": [
+  {"title": "Goal	of the week", "video_date": "17:10 - 18.12.26", "img_upload": "https://img.example/1.jpg", "stream_url": "https://player.example?src=https://cdn.example/a/HLS/playlist.m3u8&live=False&referrer=https://vod.example/?Vc=1%26Vi=2&pageSubCategory=ראשי page"},
+  {"title": "No stream"},
+  {"title": "Second", "stream_url": "", "stream_url_bak": "https://player.example?src=https%3A%2F%2Fcdn.example%2Fb%2Fplaylist.m3u8"}
+ ]}},
+ {"ID": "2", "Name": "Combo", "IsCombo": "1", "Category": [
+  {"ID": "3", "Name": "League", "Items": { "Item": {"title": "Lone clip", "stream_url": "https://cdn.example/c/playlist.m3u8"} }}
+ ]},
+ {"ID": "4", "Name": "Empty", "Items": { "Item": [] }}
+]}}

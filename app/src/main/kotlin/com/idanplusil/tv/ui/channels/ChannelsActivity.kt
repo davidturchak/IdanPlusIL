@@ -7,6 +7,9 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -15,6 +18,7 @@ import com.idanplusil.tv.IdanPlusApplication
 import com.idanplusil.tv.data.update.UpdateError
 import com.idanplusil.tv.ui.player.PlayerActivity
 import com.idanplusil.tv.ui.theme.IdanPlusTheme
+import com.idanplusil.tv.ui.vod.VodBrowseActivity
 import com.idanplusil.tv.update.InstallLaunch
 
 class ChannelsActivity : ComponentActivity() {
@@ -36,7 +40,7 @@ class ChannelsActivity : ComponentActivity() {
         setContent {
             IdanPlusTheme {
                 val vm: ChannelsViewModel = viewModel(
-                    factory = ChannelsViewModel.Factory(container.channelRepository)
+                    factory = ChannelsViewModel.Factory(container.channelRepository, container.vodService::providers)
                 )
                 val state by vm.state.collectAsStateWithLifecycle()
 
@@ -47,10 +51,18 @@ class ChannelsActivity : ComponentActivity() {
                 // Coming back from the "install unknown apps" settings screen.
                 LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { updateVm.onResumed() }
 
+                // Saveable: coming back from a VOD screen or a rotation keeps the tab.
+                var tab by rememberSaveable { mutableStateOf(HomeTab.Live) }
+
                 ChannelsScreen(
                     state = state,
                     onChannelClick = { channel ->
                         startActivity(PlayerActivity.intent(this, channel.id))
+                    },
+                    tab = tab,
+                    onTabSelected = { tab = it },
+                    onProviderClick = { provider ->
+                        startActivity(VodBrowseActivity.intent(this, provider.id, provider.title))
                     },
                     onRetry = vm::refresh,
                     updateState = updateState,

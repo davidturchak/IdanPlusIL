@@ -53,6 +53,16 @@ tasks.register<JavaExec>("liveCheck") {
     outputs.upToDateWhen { false }
 }
 
+tasks.register<JavaExec>("vodCheck") {
+    group = "verification"
+    description = "Walks one programme -> season -> episode -> manifest path per VOD provider against the live sites."
+    mainClass.set("com.idanplusil.resolver.livecheck.VodCheckMainKt")
+    classpath = sourceSets["liveCheck"].runtimeClasspath
+    // Pass -Pprovider=<id> to check one provider.
+    providers.gradleProperty("provider").orNull?.let { args("--provider=$it") }
+    outputs.upToDateWhen { false }
+}
+
 tasks.test {
     useJUnit()
     testLogging { events("passed", "skipped", "failed") }

@@ -33,6 +33,22 @@
     <string name="cd_app_logo">Idan Plus IL</string>
     <string name="version_label">v%1$s</string>
 
+    <!-- VOD -->
+    <string name="tab_live">Live TV</string>
+    <string name="tab_vod">VOD</string>
+    <string name="vod_loading">Loading catalogue…</string>
+    <string name="vod_error_title">Can\'t load this catalogue</string>
+    <string name="vod_error_network">The broadcaster\'s site could not be reached.</string>
+    <string name="vod_error_blocked">The broadcaster\'s site is asking for a browser check and refused the app for now. Try again later.</string>
+    <string name="vod_error_parse">The broadcaster\'s site has changed and can\'t be read. A fix will arrive with a config or app update.</string>
+    <string name="vod_error_unplayable">This episode can\'t be played in the app.</string>
+    <string name="vod_error_disabled">This catalogue is switched off.</string>
+    <string name="vod_playback_failed_title">Can\'t play this episode</string>
+    <string name="vod_remote_hint">◀ ▶ skip · OK pause</string>
+    <string name="action_back">Back</string>
+    <string name="cd_skip_back">Back 10 seconds</string>
+    <string name="cd_skip_forward">Forward 10 seconds</string>
+
     <!-- Updates -->
     <string name="action_update_available">Update to %1$s</string>
     <string name="action_download_install">Download and install</string>

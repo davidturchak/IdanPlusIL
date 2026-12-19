@@ -1,0 +1,9 @@
+{
+ "root": {
+  "channelId": "chan-1",
+  "video": {
+   "guid": "guid-1",
+   "title": "Episode 1"
+  }
+ }
+}

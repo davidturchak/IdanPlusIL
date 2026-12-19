@@ -10,6 +10,8 @@ keystore alias, the `IdanPlusIL-X.Y.Z.apk` asset name in `config/update.json`).
 > **Status: v1, working.** A channel grid and a Media3 player, running on Android
 > TV and, since v1.5.0, on phones and tablets from the same APK. 15 live channels,
 > all verified playing. Streams resolve on the device; there is no server.
+> A **VOD tab** browses three broadcasters' free catch-up catalogues
+> (programme -> season -> episode) and plays them with seek and resume.
 
 ## What this is
 
@@ -89,6 +91,31 @@ play is a backend sourcing problem, not a reason to bundle another decoder — t
 choice keeps tens of megabytes of native libraries out of the APK. If a fallback
 engine ever becomes unavoidable, it goes behind a feature module rather than into
 the base APK.
+
+### VOD
+
+The VOD tab follows the same rules as the live grid: catalogue *techniques* in
+code (`resolver/.../vod/`), every URL, selector, section name and entitlement
+parameter in the `vod` block of `channels.json`, each provider switchable off
+with `show: false`, and every call total (a result, never an exception) with a
+time budget. Three techniques cover the three catalogues:
+
+| Technique | Reads |
+|---|---|
+| `next_data` | a Next.js site's page model, read from the page's JSON form (`pageQuery`) or the HTML's embedded `__NEXT_DATA__`; an episode's manifest comes from its page data or the provider's playlist service, then is ticketed through the same entitlement service as the live channel |
+| `season_pages` | server-rendered lobby / programme / season pages and the JSON player config on each episode page; DRM episodes are refused, not played |
+| `json_feed` | one JSON feed of categories whose clips already carry their stream URL |
+
+```bash
+./gradlew :resolver:vodCheck                # one path per provider: home -> programme -> season -> episode -> manifest
+./gradlew :resolver:vodCheck -Pprovider=ID  # just one
+```
+
+It reports `OK`, `FAIL`, or `BLOCKED` - the site answered with a bot check, which
+says nothing about whether the parser still works. Catalogue sites sit behind bot
+managers that flag clients by request volume, so the harness walks one path per
+provider and the app caches what it has read; do not script anything heavier
+against them.
 
 ## Repository layout
 
@@ -267,6 +294,10 @@ copied into the app at build time as the cold-start floor, so a fresh install
 starts from the data that was published when it was built. `force: true` plays `stream` and skips the
 resolver - the stop-gap when a technique breaks. `show: false` hides a channel.
 The full schema and per-technique keys are in the skill document.
+
+VOD providers live in the same file's `vod` block. A published file with no
+`vod` block keeps the providers bundled with the app; an empty block switches
+VOD off. Check them with `./gradlew :resolver:vodCheck` after any edit.
 
 ## Provenance
 

@@ -1,0 +1,9 @@
+{
+ "media": [
+  {
+   "format": "DASH_CENC",
+   "url": "https://vod-cdn.example/VOD/e1/manifest.mpd",
+   "cdn": "AKAMAI"
+  }
+ ]
+}

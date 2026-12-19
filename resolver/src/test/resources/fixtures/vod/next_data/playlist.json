@@ -1,0 +1,19 @@
+{
+ "media": [
+  {
+   "format": "CASTTIME_HLS",
+   "url": "https://alt-cdn.example/VOD/e1/master.m3u8",
+   "cdn": "CASTTIME"
+  },
+  {
+   "format": "DASH_CENC",
+   "url": "https://vod-cdn.example/VOD/e1/manifest.mpd",
+   "cdn": "AKAMAI"
+  },
+  {
+   "format": "AKAMAI_HLS",
+   "url": "//vod-cdn.example/i/VOD/show_a/e1/,550,850,.mp4.csmil/master.m3u8",
+   "cdn": "AKAMAI"
+  }
+ ]
+}

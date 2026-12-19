@@ -345,6 +345,13 @@ IdanPlusIL actually built, so a fresh session can start here.
 | Update-flow test build (release-signed, versionCode 1, `--install` replaces the TV app) | `tools/test-build.sh` |
 | Theme (LocalContentColor wired explicitly), tokens | `app/.../ui/theme/` |
 | Install-base heartbeat: per-install UUID in SharedPreferences, POST once per cold start (IO coroutine from the Application) and every 6 h (WorkManager, initial delay 6 h so a cold start pings once), 5 s timeouts, every failure swallowed, no logging. Body is exactly the contract keys `device_id, app_id, version, version_code` + nullable context `sdk_int, device, installer, locale, abi` (`DeviceContext.fromSystem`; each field read in its own `runCatching`, strings clipped to the server's column limits, `device` built by the pure, unit-tested `DeviceContext.deviceLabel()`) - the server rejects unknown keys, so add fields on both sides together (the server's skill is in `../telemetry-service/.claude/skills/telemetry-service/`) | `app/.../telemetry/Heartbeat.kt`, `BuildConfig.HEARTBEAT_URL` |
+| VOD model, technique contract (may throw), errors (`Network/Blocked/Parse/Unplayable/Disabled`) | `resolver/.../vod/{VodModel,VodSource}.kt` |
+| VOD service: totality, 15 s budget, failure classification, per-provider client + cookie jar (`vod:<id>`), media headers copied onto stream options | `resolver/.../vod/VodService.kt` |
+| VOD techniques: `next_data` (Next.js `__NEXT_DATA__` + entitlement), `season_pages` (jsoup selectors + `data-redge-config` player JSON, DRM refused), `json_feed` (one JSON feed, BOM/control chars tolerated, `src=` unwrapped) | `resolver/.../vod/{NextData,SeasonPages,JsonFeed}VodTechnique.kt`, shared fetch/bot-check/entitlement in `VodHttp.kt` |
+| VOD live harness: one programme -> season -> episode -> manifest path per provider, `OK/FAIL/BLOCKED` | `resolver/src/liveCheck/.../VodCheckMain.kt` → `./gradlew :resolver:vodCheck [-Pprovider=id]` |
+| VOD app layer: repository (10 min memory cache, successes only, streams never cached), resume points (SharedPreferences, kept between 30 s and 95 %) | `app/.../data/vod/{VodRepository,VodProgressStore}.kt` |
+| VOD UI: Live / VOD tabs in the grid header (click selects, Back on VOD returns to Live), provider grid; provider screen = section rows; programme screen = season chips + episode grid with resume bars; catalogue objects travel as JSON intent extras | `app/.../ui/channels/ChannelsScreen.kt`, `app/.../ui/vod/{VodBrowse,VodShow}Activity.kt`, `VodCard.kt`, `VodFrame.kt`, `VodCommon.kt` |
+| VOD player: resolve -> play -> recover keeping the position (options, one re-resolve, 25 s first-frame deadline), progress saved every 10 s and onStop; D-pad left/right ±10 s (30 s held), touch skip buttons + seekable bar | `app/.../ui/vod/VodPlayer{Activity,ViewModel,Screen}.kt` (shares `PlayerFactory`, `LiveLoadErrorPolicy`, `TouchControl`) |
 | Logo keying pipeline | `tools/branding/build_assets.py` |
 | Channel card art normalisation (one-off authoring) | `tools/branding/build_channel_logos.py` |
 
@@ -406,6 +413,31 @@ wordmark is baked into the artwork and was not redrawn.
   - `html_json`: `pages[{url,label,priority}]`, `jsonSelector`, `jsonPointer`,
     `iframeSelector`. Implemented and tested, currently unused - see gotchas.
 - Config priorities may tie; resolvers make them strictly distinct.
+- `vod` (optional): `{ "<providerId>": { show, title, logo, sort, source: { type,
+  headersRef, ...technique params } } }`. `type` is `next_data | season_pages |
+  json_feed`; every parameter has a code default (see each technique's
+  `Config`). `blockMarkers` are substrings of a redirect URL or page body that
+  mean "bot check". A remote file **without** a `vod` key keeps the bundled
+  providers (`ConfigLoader.merge`); `"vod": {}` switches VOD off. Provider logos
+  reuse the channel art (`logo_12`, `logo_23`, `logo_5`).
+  `season_pages` takes `lobbyScope` (or a per-lobby `scope`): Kan Kids repeats a
+  site-wide `.logos-wrap` show carousel at the top of every lobby, so without
+  `".content-grid-section"` both sections opened with the same teen shows.
+  A scope that matches nothing is a Parse failure, never a silent empty row.
+  `next_data` reads a page's JSON form when `pageQuery` is set (mako:
+  `platform=responsive`; data at the root, `jsonDataPointer`), else the HTML's
+  `__NEXT_DATA__`; it detects which came back. Episodes: `episodeQuery`
+  (`type=service&device=desktop&strto=true`) gives `root.video.guid` and
+  `root.channelId`, then `playlist.url` (mako's `AjaxPage?jspName=playlist.jsp`)
+  lists `media[]` by `format`, best of `formats` wins, and its `cdn` goes to the
+  ticket's `rv`. This is the reference app's mako flow (headers set
+  `browser_chrome_navigate` matches its full Chrome navigation headers). A
+  programme that is a single video (a special) has an empty `menu` and names its
+  one episode at `vod/pageUrl` (art in `hero`) - `singleVideo*Keys`; the
+  reference app shows "no content" there. Verified live end to end 2026-12-19.
+  `vodCheck -Pprovider=<id>` checks a provider even while it is `"show": false`.
+  mako's Radware bot manager flags an IP after a burst of scripted page loads
+  (~15) for some hours: probe sparingly, and expect BLOCKED after heavy testing.
 
 ### Operating procedure: a channel stopped working
 
@@ -555,6 +587,25 @@ confirms which build a TV runs.
   escaping; grep generated Kotlin for `${'$'}` before compiling. Rows that
   reported the literal fix themselves on the first ping after updating (the
   server COALESCEs each optional column), so nothing to clean up server-side.
+- **mako (Keshet 12 VOD) sits behind a Radware bot manager.** After a burst of
+  scripted requests (about 15 page loads in a few minutes on 2026-12-19) the
+  build machine's IP got a 302 to `validate.perfdrive.com` / a challenge page
+  carrying `eudaEnableAgent` on every programme page for hours; the
+  `?platform=responsive` index JSON and the `mass.mako.co.il` entitlement service
+  kept answering. Its genre/provider filter URLs (`?filter=...`) were challenged
+  even before that, which is why the sections group the one index by path
+  prefix, and why channel 24's VOD (only reachable through a filter) is absent.
+  **Never try to get past the challenge**; the technique detects it and reports
+  `Blocked`, the UI says "try later" and offers no Retry. Keep request volume
+  down - that is what the repository cache and vodCheck's one-path walk are for.
+- **Kan 11 VOD and Reshet 13 VOD are deliberately absent.** kan.org.il 403s any
+  plain client (Cloudflare, see above) - Kan Educational works because
+  kankids.org.il does not; 13tv.co.il 403s as well and the old
+  `13tv-api.oplayer.io` API host is gone (TLS "unrecognized name").
+- **Under `runTest` the VOD service's `withTimeout` fires instantly** on any
+  real socket (virtual time). Tests that go through `VodService` with
+  MockWebServer use `runBlocking`; technique tests call the source directly with
+  `FakeHttpFacade` and can use `runTest`.
 - **Repo hygiene:** the reference app's name, its package, the local decompile
   directories (which are named after it), and its config URL never go in a
   tracked file, commit message or comment. Machine-specific ignores live in
@@ -563,7 +614,8 @@ confirms which build a TV runs.
 ### Deliberately not built (v1 scope)
 
 Favourites, recents, EPG/guide, search, categories/rows, settings (beyond the
-self-update check), parental PIN, VOD, radio, IPTV import, subtitle pickers, PiP, Hebrew locale. Hooks are in
+self-update check), parental PIN, VOD search / "continue watching" row /
+subtitles, Kan 11 and Reshet 13 VOD, radio, IPTV import, subtitle pickers, PiP, Hebrew locale. Hooks are in
 place: `Channel.epgId`/`categoryIds`, `ChannelCard(subtitle=)`, `supportsRtl`,
 start/end-only padding, all strings in `res/values/strings.xml`, no
 `localeFilters`. A JS-rendered-page technique (WebView) was planned for one

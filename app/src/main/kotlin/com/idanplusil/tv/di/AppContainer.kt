@@ -13,6 +13,7 @@ import com.idanplusil.resolver.technique.HtmlJsonResolver
 import com.idanplusil.resolver.technique.IframeChaseResolver
 import com.idanplusil.resolver.technique.KalturaResolver
 import com.idanplusil.resolver.token.InMemoryTokenStore
+import com.idanplusil.resolver.vod.VodService
 import com.idanplusil.tv.BuildConfig
 import com.idanplusil.tv.data.config.ChannelRepository
 import com.idanplusil.tv.data.config.ConfigCache
@@ -21,6 +22,8 @@ import com.idanplusil.tv.data.update.ApkDownloader
 import com.idanplusil.tv.data.update.ApkStore
 import com.idanplusil.tv.data.update.UpdateChecker
 import com.idanplusil.tv.data.update.UpdateManifest
+import com.idanplusil.tv.data.vod.VodProgressStore
+import com.idanplusil.tv.data.vod.VodRepository
 import com.idanplusil.tv.telemetry.DeviceContext
 import com.idanplusil.tv.telemetry.DeviceIdStore
 import com.idanplusil.tv.telemetry.Heartbeat
@@ -32,7 +35,7 @@ import okhttp3.OkHttpClient
 /**
  * Hand-rolled dependency graph.
  *
- * For two screens Hilt would buy an annotation processor and a KSP version axis
+ * For a handful of screens Hilt would buy an annotation processor and a KSP version axis
  * in exchange for nothing. ViewModels take dependencies through explicit
  * factories, so swapping this for Hilt later touches this file and the
  * factories - not a single call site.
@@ -80,6 +83,14 @@ class AppContainer(private val appContext: Context) {
             remote = RemoteConfigSource(BuildConfig.CHANNELS_CONFIG_URL, baseHttpClient),
         )
     }
+
+    // ---- VOD ---------------------------------------------------------------
+
+    val vodService: VodService by lazy { VodService(VodService.defaultTechniques(), httpClients) }
+
+    val vodRepository: VodRepository by lazy { VodRepository(channelRepository, vodService) }
+
+    val vodProgress: VodProgressStore by lazy { VodProgressStore(appContext) }
 
     // ---- Self-update -------------------------------------------------------
 

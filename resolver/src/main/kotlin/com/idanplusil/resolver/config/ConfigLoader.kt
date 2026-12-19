@@ -36,11 +36,24 @@ class ConfigLoader(
                 .onFailure { onBadEntry(id, it) }
         }
 
+        // Same per-entry tolerance as the channels: one broken provider must
+        // not take the tab down, let alone the file.
+        val vod: Map<String, VodProviderConfig>? = (root["vod"] as? JsonObject)?.let { block ->
+            val out = LinkedHashMap<String, VodProviderConfig>()
+            block.forEach { (id, element) ->
+                runCatching { json.decodeFromJsonElement<VodProviderConfig>(element) }
+                    .onSuccess { out[id] = it }
+                    .onFailure { onBadEntry("vod:$id", it) }
+            }
+            out
+        }
+
         return RemoteChannelConfig(
             schema = root["schema"]?.jsonPrimitive?.intOrNull ?: 1,
             updatedAt = root["updatedAt"]?.jsonPrimitive?.longOrNull,
             live = live,
             headerSets = headerSets,
+            vod = vod,
         )
     }
 
@@ -52,10 +65,17 @@ class ConfigLoader(
      * copy is the cold-start floor when nothing has been fetched yet, and its
      * header sets stay available to a remote file that omits them. A remote
      * that parses to zero channels is treated as broken and ignored.
+     *
+     * VOD follows the same rule once the published file carries a `vod`
+     * block; a file without one (published before VOD existed) keeps the
+     * bundled providers rather than emptying the tab.
      */
     fun merge(bundled: RemoteChannelConfig, remote: RemoteChannelConfig): RemoteChannelConfig {
         if (remote.live.isEmpty()) return bundled
-        return remote.copy(headerSets = bundled.headerSets + remote.headerSets)
+        return remote.copy(
+            headerSets = bundled.headerSets + remote.headerSets,
+            vod = remote.vod ?: bundled.vod,
+        )
     }
 
     companion object {

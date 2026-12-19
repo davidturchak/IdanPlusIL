@@ -58,6 +58,27 @@
                  (sensor), portrait is not. A TV is landscape regardless. -->
         </activity>
 
+        <!-- VOD: a provider's catalogue, a programme's episodes, and the player. -->
+        <activity
+            android:name=".ui.vod.VodBrowseActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|layoutDirection"
+            android:exported="false"
+            android:theme="@style/Theme.IdanPlusIL" />
+
+        <activity
+            android:name=".ui.vod.VodShowActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|layoutDirection"
+            android:exported="false"
+            android:theme="@style/Theme.IdanPlusIL" />
+
+        <activity
+            android:name=".ui.vod.VodPlayerActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|layoutDirection"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/Theme.IdanPlusIL.Player"
+            tools:ignore="DiscouragedApi" />
+
         <!-- Serves downloaded update APKs to the system installer. The authority
              carries ${applicationId}, so the .debug variant gets its own. -->
         <provider

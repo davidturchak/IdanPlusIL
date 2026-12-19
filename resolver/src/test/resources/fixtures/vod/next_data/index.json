@@ -1,0 +1,7 @@
+{"lastUpdate":"Sat, 19 Dec 2026 06:16:09 +0200","pageType":"SubVertical","items":[
+ {"itemVcmId":"a1","title":"Show A","pageUrl":"/vod-main/show_a","pic":"https://img.example/a.jpg","altText":"a"},
+ {"itemVcmId":"b1","title":"Show B","pageUrl":"/vod-kids/show_b","pic":"https://img.example/b.jpg"},
+ {"itemVcmId":"a1","title":"Show A again","pageUrl":"/vod-main/show_a"},
+ {"itemVcmId":"c1","title":"Short","pageUrl":"/vod-shorts/clip"},
+ {"itemVcmId":"d1","pageUrl":"/vod-main/untitled"}
+]}

@@ -20,6 +20,21 @@
       "sec-fetch-site": "none",
       "sec-fetch-user": "?1",
       "Upgrade-Insecure-Requests": "1"
+    },
+    "browser_chrome_navigate": {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "Accept-Language": "en-US,en;q=0.9,he-IL;q=0.8,he;q=0.7",
+      "Cache-Control": "max-age=0",
+      "Priority": "u=0, i",
+      "sec-ch-ua": "\"Chromium\";v=\"140\", \"Not=A?Brand\";v=\"24\", \"Google Chrome\";v=\"140\"",
+      "sec-ch-ua-mobile": "?0",
+      "sec-ch-ua-platform": "\"Windows\"",
+      "sec-fetch-dest": "document",
+      "sec-fetch-mode": "navigate",
+      "sec-fetch-site": "none",
+      "sec-fetch-user": "?1",
+      "Upgrade-Insecure-Requests": "1"
     }
   },
   "live": {
@@ -338,6 +353,101 @@
       "stream": "",
       "resolver": {
         "type": "direct"
+      }
+    }
+  },
+  "vod": {
+    "keshet": {
+      "show": true,
+      "sort": 10,
+      "title": "Keshet 12",
+      "logo": "logo_12",
+      "source": {
+        "type": "next_data",
+        "headersRef": "browser_chrome_navigate",
+        "baseUrl": "https://www.mako.co.il",
+        "indexUrl": "https://www.mako.co.il/mako-vod-index?platform=responsive",
+        "sections": [
+          {
+            "prefix": "/mako-vod-keshet/",
+            "title": "Keshet 12"
+          },
+          {
+            "prefix": "/mako-vod-channel2-news/",
+            "title": "News 12"
+          },
+          {
+            "prefix": "/mako-vod-bip/",
+            "title": "bip"
+          }
+        ],
+        "pageQuery": "platform=responsive",
+        "episodeQuery": "type=service&device=desktop&strto=true",
+        "playlist": {
+          "url": "https://www.mako.co.il/AjaxPage?jspName=playlist.jsp&vcmid={videoId}&videoChannelId={channelId}&galleryChannelId={videoId}&isGallery=false&consumer=web_html5&encryption=no",
+          "videoIdKeys": [
+            "root/video/guid"
+          ],
+          "channelIdKeys": [
+            "root/channelId"
+          ],
+          "formats": [
+            "AKAMAI_HLS",
+            "CASTTIME_HLS"
+          ]
+        },
+        "entitlement": {
+          "entitlementUrl": "https://mass.mako.co.il/ClicksStatistics/entitlementsServicesV2.jsp",
+          "etParam": "et",
+          "etValue": "gt",
+          "lpParam": "lp",
+          "cdnParam": "rv",
+          "cdn": "AKAMAI",
+          "ticketTtlSeconds": 600
+        },
+        "blockMarkers": [
+          "perfdrive.com",
+          "eudaEnableAgent"
+        ]
+      }
+    },
+    "kan_edu": {
+      "show": true,
+      "sort": 20,
+      "title": "Kan Educational",
+      "logo": "logo_23",
+      "source": {
+        "type": "season_pages",
+        "headersRef": "browser_desktop",
+        "baseUrl": "https://www.kankids.org.il",
+        "lobbies": [
+          {
+            "url": "https://www.kankids.org.il/lobby-kids/tiny/",
+            "title": "Little ones"
+          },
+          {
+            "url": "https://www.kankids.org.il/lobby-kids/kids-teens/",
+            "title": "Kids & teens"
+          }
+        ],
+        "showPathPattern": "^/content/kids/[^/]+/[^/]+/$",
+        "lobbyScope": ".content-grid-section",
+        "blockMarkers": [
+          "cf-chl",
+          "challenge-platform"
+        ]
+      }
+    },
+    "sport5": {
+      "show": true,
+      "sort": 30,
+      "title": "Sport 5",
+      "logo": "logo_5",
+      "source": {
+        "type": "json_feed",
+        "headersRef": "browser_desktop",
+        "feedUrl": "https://vod.sport5.co.il/HTML/External/VodCentertDS.txt",
+        "streamParam": "src"
       }
     }
   }
